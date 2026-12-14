@@ -1,17 +1,10 @@
 #pragma once
 #include "data_structures/AlertQueue.h"
-#include "core/Hotspot.h"
+#include "core/HotspotDetector.h"
 
 namespace core {
-
 class AlertManager {
 public:
-    AlertManager(AlertPriorityQueue* queue);
-    void processHotspots(Hotspot** hotspots, int count);
-
-private:
-    AlertPriorityQueue* alertQueue;
-    int calculateAlertPriority(Hotspot* hotspot);
+    static AlertPriorityQueue processHotspots(const std::vector<Hotspot>& hotspots);
 };
-
 }

@@ -2,7 +2,7 @@
 
 **CSE 211 — Data Structures | Yeditepe University | Team project**
 
-A C++17 academic project exploring how sensor readings can be loaded, analyzed for potential air-pollution hotspots, and prioritized for alerts. The intended workflow connects sensor locations, aggregates time-stamped measurements, identifies hotspots, and produces risk-based alerts.
+A C++17 academic project exploring how sensor readings can be loaded, analyzed for potential air-pollution hotspots, and prioritized for alerts. The demo connects sensor locations, aggregates time-stamped measurements, identifies hotspots, and produces risk-based alerts.
 
 ## Technology
 
@@ -38,7 +38,7 @@ A C++17 academic project exploring how sensor readings can be loaded, analyzed f
 
 ## Build and run
 
-On Linux or another environment with `g++`, GNU Make, and `curl`:
+On Linux with `g++`, GNU Make, `curl` and `shasum` (libdigest-sha-perl). The first build downloads and verifies nlohmann/json 3.11.3. Timestamp parsing uses `timegm`.
 
 ```bash
 make deps
@@ -53,7 +53,14 @@ The program also accepts an input path and threshold:
 ./build/bin/main data/input_sample.json 100
 ```
 
-**Repository completeness:** This public snapshot does **not currently include** the headers and implementations for the custom sensor graph, hash map, alert queue, or hotspot detector referenced by `main.cpp`. Accordingly, a clean build of the current repository is not expected to succeed until those modules are added. The commands above document the intended project workflow rather than a verified working build.
+## How to interpret the demo
+
+The original snapshot lacked the graph, hash index, queue and detector. This standalone reconstruction uses C++17 standard containers and a new scoring convention. It does not reproduce the missing team algorithms. Scores are synthetic and should never be used as an official AQI or for health decisions.
+
+- Each reading uses a UTC timestamp (`YYYY-MM-DDTHH:MM`) and at least one nonnegative demo value from `pm25`, `ozone` or `no2`. The score is their maximum, assuming comparable synthetic units.
+- The latest reading per sensor must strictly exceed the threshold. Active sensors within the Euclidean adjacency distance form connected regions. Without a distance, sensors remain separate.
+- Priority is twice the region peak plus summed nearby population plus one point per complete ten minutes of the longest current above-threshold streak. A rise in any member’s last two readings multiplies priority by 1.5. There is no expiry for stale readings.
+- With the sample and threshold 100, S1 and S2 form one region with peak 160 and priority 8320. Threshold 160 gives no regions.
 
 ## Team and contributions
 
@@ -68,7 +75,3 @@ This was developed as a team assignment. Responsibilities documented by the proj
 | **Serra Pehlivanküçük** | **File I/O, testing, and integration** |
 
 My contribution focused on integrating data-loading and testing workflows with the rest of the system. The project was a collaborative academic exercise; credit for the other areas belongs to the respective team members.
-
-## Project status
-
-**Academic project repository — partial source snapshot.** The public files document part of the implementation, but the missing modules must be restored before the application can be built and verified end to end.
